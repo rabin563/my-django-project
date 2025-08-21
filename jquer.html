@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Connect Four</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <style>
+        .board button {
+            width: 100px;
+            height: 100px;
+            background-color: gray;
+            margin: 1px;
+            border: 5px solid black;
+            border-radius: 50%;
+        }
+    </style>
+</head>
+<body>
+<div class="container text-center">
+    <h1>Welcome to Connect Four!</h1>
+    <h2>Connect 4 chips to win</h2>
+    <h3>Let's start the match</h3>
+
+    <table class="board" align="center">
+        <tbody>
+        <!-- 6 rows × 7 columns -->
+        <!-- Easier way: copy/paste 6 times -->
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        <tr>
+            <td><button></button></td><td><button></button></td><td><button></button></td>
+            <td><button></button></td><td><button></button></td><td><button></button></td><td><button></button></td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+</body>
+
+<script>
+    var player1 = prompt("Player One: Enter your name, you will be Blue");
+    var player1Color = 'rgb(86, 151, 255)';
+
+    var player2 = prompt("Player Two: Enter your name, you will be Red");
+    var player2Color = 'rgb(237, 45, 73)';
+
+    var currentPlayer = 1;
+    var table = $('table tr');
+
+    function reportWin(rowNum, colNum) {
+        console.log("You won starting at row " + rowNum + ", column " + colNum);
+    }
+
+    function returnColor(rowIndex, colIndex) {
+        return table.eq(rowIndex).find('td').eq(colIndex).find('button').css('background-color');
+    }
+
+    function changeColor(rowIndex, colIndex, color) {
+        table.eq(rowIndex).find('td').eq(colIndex).find('button').css('background-color', color);
+    }
+
+    function checkBottom(colIndex) {
+        for (var row = 5; row >= 0; row--) {
+            var color = returnColor(row, colIndex);
+            if (color === 'rgb(128, 128, 128)') { // empty gray
+                return row;
+            }
+        }
+    }
+
+    function colorMatchCheck(one, two, three, four) {
+        return (one === two && one === three && one === four &&
+            one !== 'rgb(128, 128, 128)' && one !== undefined);
+    }
+
+    // Check Horizontal Wins
+    function horizontalWinCheck() {
+        for (var row = 0; row < 6; row++) {
+            for (var col = 0; col < 4; col++) {
+                if (colorMatchCheck(
+                    returnColor(row, col),
+                    returnColor(row, col + 1),
+                    returnColor(row, col + 2),
+                    returnColor(row, col + 3))) {
+                    reportWin(row, col);
+                    return true;
+                }
+            }
+        }
+    }
+
+    // Check Vertical Wins
+    function verticalWinCheck() {
+        for (var col = 0; col < 7; col++) {
+            for (var row = 0; row < 3; row++) {
+                if (colorMatchCheck(
+                    returnColor(row, col),
+                    returnColor(row + 1, col),
+                    returnColor(row + 2, col),
+                    returnColor(row + 3, col))) {
+                    reportWin(row, col);
+                    return true;
+                }
+            }
+        }
+    }
+
+    // Handle clicks
+    $('.board button').on('click', function() {
+        var col = $(this).closest('td').index();
+        var bottomAvail = checkBottom(col);
+        if (currentPlayer === 1) {
+            changeColor(bottomAvail, col, player1Color);
+            if (horizontalWinCheck() || verticalWinCheck()) {
+                alert(player1 + " Wins!");
+                location.reload();
+            }
+            currentPlayer = 2;
+        } else {
+            changeColor(bottomAvail, col, player2Color);
+            if (horizontalWinCheck() || verticalWinCheck()) {
+                alert(player2 + " Wins!");
+                location.reload();
+            }
+            currentPlayer = 1;
+        }
+    });
+</script>
+</html>
